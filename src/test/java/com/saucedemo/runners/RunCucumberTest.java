@@ -1,0 +1,12 @@
+package com.saucedemo.runners;
+
+import org.junit.platform.suite.api.*;
+
+@Suite
+@IncludeEngines("cucumber")
+@SelectClasspathResource("features")
+@ConfigurationParameter(key = io.cucumber.junit.platform.engine.Constants.GLUE_PROPERTY_NAME, value = "com.saucedemo")
+@ConfigurationParameter(key = io.cucumber.junit.platform.engine.Constants.PLUGIN_PROPERTY_NAME,
+        value = "pretty, summary, html:target/cucumber-report.html")
+public class RunCucumberTest {
+}

@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Suite to run (smoke|regression)"
+        required: true
+        default: "smoke"
+  schedule:
+    - cron: "0 2 * * *"  # nightly at 02:00 UTC
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [ "chrome" ]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "maven"
+
+      - name: Run tests (smoke on PR/push, regression nightly)
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            TAGS="@regression and not @known_bug"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.suite }}" = "regression" ]; then
+              TAGS="@regression and not @known_bug"
+            else
+              TAGS="@smoke and not @known_bug"
+            fi
+          else
+            TAGS="@smoke and not @known_bug"
+          fi
+
+          mvn -q clean test \
+            -Dbrowser=${BROWSER} \
+            -Dheadless=true \
+            -D"cucumber.filter.tags=${TAGS}"
+
+      - name: Upload Cucumber/HTML reports (if present)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-test-artifacts
+          path: |
+            target/**
+          if-no-files-found: ignore
