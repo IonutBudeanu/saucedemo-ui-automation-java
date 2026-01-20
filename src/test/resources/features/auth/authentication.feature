@@ -17,8 +17,8 @@ Feature: Authentication
     Then I should land on the inventory page
 
     Examples:
-      | user                  |
-      | standard_user          |
+      | user          |
+      | standard_user |
 
   @known_bug
   Scenario Outline: Special users can log in (tracked as known_bug)

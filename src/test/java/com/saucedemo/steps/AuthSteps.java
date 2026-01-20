@@ -18,7 +18,6 @@ public class AuthSteps {
     @When("I log in with username {string} and password {string}")
     public void iLogInWithCredentials(String user, String pass) {
         ctx.login().login(user, pass);
-        assertThat(ctx.inventory().isAt()).isTrue();
     }
 
     @Then("I should land on the inventory page")

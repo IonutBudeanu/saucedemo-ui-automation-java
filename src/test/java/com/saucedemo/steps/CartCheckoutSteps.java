@@ -2,6 +2,9 @@ package com.saucedemo.steps;
 
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,8 +25,11 @@ public class CartCheckoutSteps {
     }
 
     @Then("the cart should contain {int} items")
-    public void cartShouldContain(int count) {
-        assertThat(ctx.cart().getCartItemCount()).isEqualTo(count);
+    public void cartShouldContain(int expected) {
+        new WebDriverWait(ctx.driver(), Duration.ofSeconds(10))
+                .until(d -> ctx.cart().getCartItemCount() == expected);
+
+        assertThat(ctx.cart().getCartItemCount()).isEqualTo(expected);
     }
 
     @When("I remove all items from the cart")
